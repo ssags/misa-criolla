@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprobante de Pedido - Misa Criolla</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px 14px; min-height: 100vh;
+      font-family: 'Inter', Arial, sans-serif; color: #292623;
+      background: #fefcec url("https://storage.tally.so/9f8fc8d1-cc64-4a77-afaf-6e6252e55e54/Gemini_Generated_Image_5otlx35otlx35otl.jpeg") repeat top center / 480px auto;
+    }
+    .card {
+      max-width: 440px; margin: 0 auto; background: #fff; overflow: hidden;
+      border-radius: 20px; box-shadow: 0 12px 32px rgba(90, 65, 30, .14);
+      animation: aparecer .45s ease-out;
+    }
+    .cabecera {
+      text-align: center; padding: 26px 20px 22px; color: #fff;
+      background: linear-gradient(135deg, #34416a, #56699a);
+      border-bottom: 5px solid #b5603c;
+    }
+    .cabecera small { letter-spacing: 2px; text-transform: uppercase; font-size: 11px; opacity: .85; }
+    h1 { font-family: 'Inter', Arial, sans-serif; font-size: 25px; margin: 6px 0 0; }
+    .cuerpo { padding: 20px; }
+    .numero {
+      text-align: center; padding: 16px; border-radius: 14px;
+      background: #fbf3de; border: 2px dashed #d9b56c;
+    }
+    .etiqueta { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #667; }
+    .codigo { font-family: 'Inter', Arial, sans-serif; font-size: 40px; color: #34416a; line-height: 1.2; }
+    h3 { color: #b5603c; font-size: 15px; margin: 22px 0 6px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 10px 2px; border-bottom: 1px solid #eee6d0; font-size: 15px; }
+    .pago { margin-top: 20px; padding: 16px; border-radius: 14px; background: #f8e8dc; }
+    .total { font-size: 30px; font-weight: 800; margin: 2px 0 12px; }
+    .alias {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .alias strong { font-size: 17px; word-break: break-all; }
+    button {
+      font: 800 13px 'Inter', Arial, sans-serif; border: 0; border-radius: 8px;
+      padding: 9px 14px; background: #dda449; color: #33240a; cursor: pointer;
+    }
+    .wsp {
+      display: block; text-align: center; margin: 20px 0 12px; padding: 15px;
+      border-radius: 12px; background: #1faf54; color: #fff; text-decoration: none;
+      font-weight: 800; font-size: 16px; box-shadow: 0 6px 16px rgba(31, 175, 84, .3);
+    }
+    .nota { font-size: 12px; color: #777; text-align: center; margin: 0; line-height: 1.5; }
+    .cargando { text-align: center; padding: 36px 24px; }
+    .cargando p { color: #666; font-size: 14px; margin: 8px 0 0; }
+    .spinner {
+      width: 44px; height: 44px; margin: 0 auto 18px; border-radius: 50%;
+      border: 5px solid #f3e6c4; border-top-color: #34416a; animation: girar .8s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="card cargando">
+    <div class="spinner"></div>
+    <h1>Generando tu comprobante...</h1>
+    <p>Estamos registrando tu pedido y asignando tu número. Unos segundos y aparece acá.</p>
+  </div>
+</div>
+<script>
+  const API = "https://script.google.com/macros/s/AKfycby7oMWUogskWEyeJjRSJGd4PAh0J_j8IJ2wQuKknfYt9J4omnWCpRyujiHLIS20ruzo3g/exec";
+  const id = new URLSearchParams(location.search).get("id");
+  const app = document.getElementById("app");
+  let intentos = 0;
+
+  function avisar(titulo, texto) {
+    app.innerHTML = '<div class="card cargando"><h1></h1><p></p></div>';
+    app.querySelector("h1").textContent = titulo;
+    app.querySelector("p").textContent = texto;
+  }
+
+  async function consultar() {
+    intentos++;
+    try {
+      // credentials "omit": no envía la sesión de Google del celular
+      const r = await fetch(API + "?api=1&id=" + encodeURIComponent(id), { credentials: "omit" });
+      const datos = await r.json();
+      if (datos.html) { app.innerHTML = datos.html; return; }
+      if (datos.error) throw new Error(datos.error);
+    } catch (error) {
+      console.error(error);
+    }
+    if (intentos < 10) setTimeout(consultar, 2000);
+    else avisar("No pudimos cargar el comprobante", "Recargá la página en unos minutos o consultá a quienes organizan.");
+  }
+
+  document.addEventListener("click", function(ev) {
+    const boton = ev.target.closest("[data-copiar]");
+    if (!boton) return;
+    const aux = document.createElement("textarea");
+    aux.value = boton.getAttribute("data-copiar");
+    document.body.appendChild(aux);
+    aux.select();
+    const ok = document.execCommand("copy");
+    aux.remove();
+    boton.textContent = ok ? "¡Copiado!" : "Copialo a mano";
+    setTimeout(function() { boton.textContent = "Copiar"; }, 2000);
+  });
+
+  if (id) consultar();
+  else avisar("Falta el código de envío", "Volvé a abrir el enlace desde el formulario.");
+</script>
+</body>
+</html>
