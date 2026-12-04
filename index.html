@@ -127,6 +127,20 @@
       .con-acciones .nota { margin-top: -8px; }
     }
     .wsp img { filter: brightness(0) invert(1); } /* pinta de blanco el logo negro */
+    /* Celular: un solo aviso, arriba, y bloques más aireados */
+    @media (max-width: 899px) {
+      .con-acciones .confirmar { display: none; }
+      .con-acciones .aviso-corto { margin-bottom: 12px; padding: 12px; border: 0; border-left: 6px solid #8f4527;
+        border-radius: 10px; text-align: left; font-weight: 400; font-size: 14px; line-height: 1.4; }
+      .aviso-corto strong { display: block; font-size: 17px; margin-bottom: 2px; }
+      .con-acciones .numero { padding: 10px; border-width: 1.5px; }
+      .con-acciones .pago { margin-top: 12px; }
+      .con-acciones .derecha { margin-top: 16px; }
+      .con-acciones h2 { margin: 0 0 4px; font-size: 16px; }
+      .con-acciones li { padding: 9px 2px; font-size: 14px; }
+      .con-acciones li:last-child { border-bottom: 0; }
+      .con-acciones .nota { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee6d0; }
+    }
   </style>
 </head>
 <body>
@@ -187,7 +201,8 @@
     app.querySelector(".numero").after(app.querySelector(".pago"));
 
     app.querySelector(".cuerpo").insertAdjacentHTML("afterbegin",
-      '<p class="aviso-corto">⚠️ Falta enviar el comprobante de transferencia para confirmar</p>');
+      '<div class="aviso-corto"><strong>⚠️ Todavía NO está confirmado</strong>' +
+      '<span>Enviá el comprobante de la transferencia para confirmar tu pedido.</span></div>');
 
     // Dos columnas: en la compu se ven lado a lado, en el celular una debajo de la otra
     const cuerpo = app.querySelector(".cuerpo");
