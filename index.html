@@ -2,17 +2,27 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Comprobante de Pedido - Misa Criolla</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 20px 14px; min-height: 100vh;
+      margin: 0; padding: 130px 14px 32px; min-height: 100vh; position: relative;
       font-family: 'Inter', Arial, sans-serif; color: #292623;
-      background: #fefcec url("https://storage.tally.so/9f8fc8d1-cc64-4a77-afaf-6e6252e55e54/Gemini_Generated_Image_5otlx35otlx35otl.jpeg") repeat top center / 960px auto;
+      background: linear-gradient(180deg, #fefcec 360px, #f4ead2 100%);
     }
-    @media (max-width: 600px) { body { background-size: 600px auto; } }
+    /* Patrón solo arriba (sin cortes), que se funde con el fondo */
+    body::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 370px; z-index: -1;
+      background: linear-gradient(180deg, rgba(254,252,236,.15) 0%, rgba(254,252,236,.55) 55%, #fefcec 100%),
+                  url("https://storage.tally.so/9f8fc8d1-cc64-4a77-afaf-6e6252e55e54/Gemini_Generated_Image_5otlx35otlx35otl.jpeg") repeat-x top center / 960px auto;
+    }
+    body { isolation: isolate; }
+    @media (max-width: 600px) {
+      body { padding-top: 90px; }
+      body::before { height: 235px; background-size: auto, 600px auto; }
+    }
     .card {
       max-width: 440px; margin: 0 auto; background: #fff; overflow: hidden;
       border-radius: 20px; box-shadow: 0 12px 32px rgba(90, 65, 30, .14);
@@ -30,9 +40,9 @@
       text-align: center; padding: 16px; border-radius: 14px;
       background: #fbf3de; border: 2px dashed #d9b56c;
     }
-    .etiqueta { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #667; }
+    .etiqueta { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #4f4d5c; }
     .codigo { font-family: 'Inter', Arial, sans-serif; font-size: 40px; color: #34416a; line-height: 1.2; }
-    h3 { color: #b5603c; font-size: 15px; margin: 22px 0 6px; }
+    h2 { color: #8f4527; font-size: 17px; margin: 22px 0 6px; }
     ul { list-style: none; padding: 0; margin: 0; }
     li { padding: 10px 2px; border-bottom: 1px solid #eee6d0; font-size: 15px; }
     .pago { margin-top: 20px; padding: 16px; border-radius: 14px; background: #f8e8dc; }
@@ -44,32 +54,62 @@
     .alias strong { font-size: 17px; word-break: break-all; }
     button {
       font: 800 13px 'Inter', Arial, sans-serif; border: 0; border-radius: 8px;
-      padding: 9px 14px; background: #dda449; color: #33240a; cursor: pointer;
+      min-height: 44px; min-width: 84px; padding: 9px 14px; background: #dda449; color: #33240a; cursor: pointer;
     }
     .wsp {
       display: block; text-align: center; margin: 20px 0 12px; padding: 15px;
-      border-radius: 12px; background: #1faf54; color: #fff; text-decoration: none;
-      font-weight: 800; font-size: 16px; box-shadow: 0 6px 16px rgba(31, 175, 84, .3);
+      border-radius: 12px; background: #0f7536; color: #fff; text-decoration: none;
+      font-weight: 800; font-size: 16px; box-shadow: 0 6px 16px rgba(15, 117, 54, .3);
     }
-    .nota { font-size: 12px; color: #777; text-align: center; margin: 0; line-height: 1.5; }
+    .nota { font-size: 13px; color: #55504a; text-align: center; margin: 0; line-height: 1.5; }
     .cargando { text-align: center; padding: 36px 24px; }
-    .cargando p { color: #666; font-size: 14px; margin: 8px 0 0; }
+    .cargando p { color: #55504a; font-size: 14px; margin: 8px 0 0; }
     .spinner {
       width: 44px; height: 44px; margin: 0 auto 18px; border-radius: 50%;
       border: 5px solid #f3e6c4; border-top-color: #34416a; animation: girar .8s linear infinite;
     }
     @keyframes girar { to { transform: rotate(360deg); } }
     @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .confirmar {
+      margin-top: 20px; padding: 18px 16px; border-radius: 14px; text-align: center;
+      background: #fff1b8; border: 3px solid #8f4527; color: #3d1d0e;
+    }
+    .confirmar strong { display: block; font-size: 22px; line-height: 1.3; font-weight: 800; }
+    .confirmar p { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+    .descargar { display: block; width: 100%; margin: 0 0 14px; min-height: 52px; font-size: 16px;
+      background: #34416a; color: #fff; border-radius: 12px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #292623; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .card { animation: none; } .spinner { animation-duration: 3s; } }
+    .aviso-corto { margin: 0 0 14px; padding: 10px; border-radius: 10px; text-align: center;
+      background: #fff1b8; border: 2px solid #8f4527; color: #3d1d0e; font-weight: 800; font-size: 15px; }
+    @media (max-width: 600px) {
+      .acciones { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 8px;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff;
+        box-shadow: 0 -4px 16px rgba(90, 65, 30, .18); }
+      .acciones .wsp, .acciones .descargar { flex: 1; margin: 0; padding: 8px; min-height: 52px; font-size: 14px;
+        display: flex; align-items: center; justify-content: center; text-align: center; }
+      body.con-acciones { padding: 12px 10px 96px; }
+      .con-acciones .cabecera { padding: 12px; }
+      .con-acciones .cabecera h1 { font-size: 21px; margin-top: 2px; }
+      .con-acciones .cuerpo { padding: 12px; }
+      .con-acciones .aviso-corto { margin-bottom: 10px; padding: 7px; font-size: 13px; }
+      .con-acciones .numero { padding: 8px; }
+      .con-acciones .codigo { font-size: 28px; }
+      .con-acciones .pago { margin-top: 10px; padding: 12px; }
+      .con-acciones .total { margin-bottom: 8px; }
+    }
+    .acciones .wsp, .acciones .descargar { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .acciones svg { flex: none; }
   </style>
 </head>
 <body>
-<div id="app">
+<main id="app" aria-live="polite">
   <div class="card cargando">
     <div class="spinner"></div>
     <h1>Generando tu comprobante...</h1>
     <p>Estamos registrando tu pedido y asignando tu número. Unos segundos y aparece acá.</p>
   </div>
-</div>
+</main>
 <script>
   const API = "https://script.google.com/macros/s/AKfycby7oMWUogskWEyeJjRSJGd4PAh0J_j8IJ2wQuKknfYt9J4omnWCpRyujiHLIS20ruzo3g/exec";
   const id = new URLSearchParams(location.search).get("id");
@@ -82,13 +122,125 @@
     app.querySelector("p").textContent = texto;
   }
 
+  // Agrega el aviso de confirmación y el botón de descarga al comprobante
+  function mejorar() {
+    const codigo = app.querySelector(".codigo");
+    if (!codigo) return; // enlace vencido o error
+
+    app.querySelectorAll("h3").forEach(function(h3) {
+      const h2 = document.createElement("h2");
+      h2.textContent = h3.textContent;
+      h3.replaceWith(h2);
+    });
+
+    const titulo = app.querySelector(".cabecera h1");
+    titulo.textContent = "Pedido recibido";
+
+    app.querySelector("ul").insertAdjacentHTML("afterend",
+      '<div class="confirmar"><strong>⚠️ Tu pedido todavía NO está confirmado</strong>' +
+      '<p>Se confirma recién cuando <b>enviás el comprobante de la transferencia</b>. ¡No te olvides!</p></div>');
+
+    const wsp = app.querySelector(".wsp");
+    wsp.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.500 8.500 0 1 1 21 11.500z"/></svg><span>Compartir</span>';
+    wsp.setAttribute("aria-label", "Compartir en WhatsApp");
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "descargar";
+    boton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.500" cy="8.500" r="1.500"/><path d="m21 15-5-5L5 21"/></svg><span>Descargar pedido</span>';
+    boton.addEventListener("click", function() { descargar(boton, codigo.textContent.trim()); });
+    const acciones = document.createElement("div");
+    acciones.className = "acciones";
+    wsp.before(acciones);
+    acciones.append(wsp, boton);
+    // La animación de la tarjeta impediría fijar la barra a la pantalla
+    app.querySelector(".card").style.animation = "none";
+    document.body.classList.add("con-acciones");
+    // El monto y el alias van arriba, antes del detalle
+    app.querySelector(".numero").after(app.querySelector(".pago"));
+
+    app.querySelector(".cuerpo").insertAdjacentHTML("afterbegin",
+      '<p class="aviso-corto">⚠️ Falta enviar el comprobante de transferencia para confirmar</p>');
+  }
+
+  // Dibuja el resumen en un lienzo, sin librerías externas
+  function dibujar() {
+    const texto = function(sel) { return app.querySelector(sel).textContent.trim(); };
+    const lineas = [];
+    function agregar(t, tam, peso, color, espacio) { lineas.push({ t: t, tam: tam, peso: peso, color: color, espacio: espacio || 8 }); }
+    agregar("Misa Criolla 2026", 18, 600, "#34416a");
+    agregar("Pedido " + texto(".codigo"), 38, 800, "#34416a");
+    agregar(texto(".numero > div:last-child"), 20, 600, "#292623");
+    agregar("Detalle del pedido", 19, 800, "#8f4527", 26);
+    app.querySelectorAll("li").forEach(function(li) { agregar(li.textContent.trim(), 17, 400, "#292623"); });
+    agregar("Total a transferir: " + texto(".total"), 25, 800, "#292623", 26);
+    agregar("Alias: " + texto(".alias strong"), 19, 600, "#292623");
+    agregar(texto(".pago > div:last-child"), 19, 600, "#292623");
+    agregar("TODAVÍA NO ESTÁ CONFIRMADO", 22, 800, "#8f2b12", 30);
+    agregar("Se confirma recién cuando enviás el comprobante de la transferencia.", 18, 600, "#3d1d0e");
+
+    const ancho = 540, margen = 32;
+    const lienzo = document.createElement("canvas");
+    const c = lienzo.getContext("2d");
+    const fuente = function(l) { return l.peso + " " + l.tam + "px Inter, Arial, sans-serif"; };
+    const filas = [];
+    let alto = margen;
+    lineas.forEach(function(l) {
+      c.font = fuente(l);
+      let fila = "", primera = true;
+      function cerrar() {
+        alto += (primera ? l.espacio : 2) + l.tam * 1.25;
+        filas.push({ l: l, t: fila, y: alto });
+        primera = false;
+      }
+      l.t.split(/\s+/).forEach(function(palabra) {
+        const prueba = fila ? fila + " " + palabra : palabra;
+        if (fila && c.measureText(prueba).width > ancho - margen * 2) { cerrar(); fila = palabra; }
+        else fila = prueba;
+      });
+      cerrar();
+    });
+    alto += margen;
+
+    lienzo.width = ancho * 2;
+    lienzo.height = Math.ceil(alto) * 2;
+    c.scale(2, 2);
+    c.fillStyle = "#fffdf4";
+    c.fillRect(0, 0, ancho, alto);
+    c.fillStyle = "#34416a";
+    c.fillRect(0, 0, ancho, 12);
+    c.textAlign = "center";
+    filas.forEach(function(f) {
+      c.font = fuente(f.l);
+      c.fillStyle = f.l.color;
+      c.fillText(f.t, ancho / 2, f.y);
+    });
+    return lienzo;
+  }
+
+  async function descargar(boton, codigo) {
+    try {
+      await document.fonts.ready;
+      const enlace = document.createElement("a");
+      enlace.href = dibujar().toDataURL("image/png");
+      enlace.download = "pedido-" + codigo + ".png";
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      boton.querySelector("span").textContent = "Descargar de nuevo";
+    } catch (error) {
+      console.error(error);
+      boton.querySelector("span").textContent = "No se pudo: sacá una captura";
+    }
+  }
+
   async function consultar() {
     intentos++;
     try {
       // credentials "omit": no envía la sesión de Google del celular
       const r = await fetch(API + "?api=1&id=" + encodeURIComponent(id), { credentials: "omit" });
       const datos = await r.json();
-      if (datos.html) { app.innerHTML = datos.html; return; }
+      if (datos.html) { app.innerHTML = datos.html; mejorar(); return; }
       if (datos.error) throw new Error(datos.error);
     } catch (error) {
       console.error(error);
