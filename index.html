@@ -156,7 +156,57 @@
   const WSP_VISIBLE = "3476 55-8169"; // WhatsApp del colegio (el botón usa el mismo número, definido en codigo.gs)
   const id = new URLSearchParams(location.search).get("id");
   const app = document.getElementById("app");
-  let intentos = 0;
+  // Pausas entre reintentos (segundos): crecen de a poco para no agregar carga cuando el servidor está ocupado.
+  // Suman casi 2 minutos; cada pausa varía ±25% para que no consulten todos a la vez.
+  const DEMORAS = [2, 3, 4, 6, 8, 10, 12, 15, 15, 15, 15, 15];
+  const CARGA_HTML = app.innerHTML; // la tarjeta con el spinner que viene en la página
+  let intentos = 0, inicio = Date.now(), reloj = null;
+
+  // Mensajes que van cambiando mientras espera, para que no parezca que se trabó
+  function textoCarga(seg) {
+    if (seg < 8) return ["Generando tu comprobante...", "Estamos registrando tu pedido y asignando tu número. Unos segundos y aparece acá."];
+    if (seg < 25) return ["Seguimos con tu pedido...", "Hay muchos pedidos a la vez y se demora un poco. Esperá en esta página, sin recargar ni cerrar."];
+    if (seg < 60) return ["Ya falta poco", "Con tanta gente al mismo tiempo tarda más de lo normal. Tu pedido se está registrando: seguí en esta página."];
+    return ["Sigue cargando, no se trabó", "Hay mucha demanda. No vuelvas a completar el formulario (se duplicaría tu pedido). Esperá un poco más acá."];
+  }
+
+  function detenerReloj() { if (reloj) { clearInterval(reloj); reloj = null; } }
+
+  function iniciarReloj() {
+    detenerReloj();
+    reloj = setInterval(function() {
+      const spinner = app.querySelector(".spinner");
+      if (!spinner) return;
+      const tarjeta = spinner.parentNode;
+      const seg = Math.floor((Date.now() - inicio) / 1000);
+      const t = textoCarga(seg);
+      tarjeta.querySelector("h1").textContent = t[0];
+      tarjeta.querySelector("p").textContent = t[1];
+      let espera = tarjeta.querySelector(".espera");
+      if (seg >= 8) {
+        if (!espera) { espera = document.createElement("p"); espera.className = "espera"; tarjeta.append(espera); }
+        espera.textContent = "Esperando: " + seg + " s";
+      }
+    }, 1000);
+  }
+
+  function fallo() {
+    detenerReloj();
+    avisar("Todavía no pudimos cargar tu comprobante",
+      "Hay mucha demanda. NO vuelvas a completar el formulario: tu pedido ya fue recibido. Probá de nuevo con el botón o escribinos por WhatsApp al " + WSP_VISIBLE + " con tu apellido.");
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "descargar";
+    boton.style.marginTop = "18px";
+    boton.textContent = "Reintentar";
+    boton.addEventListener("click", function() {
+      intentos = 0; inicio = Date.now();
+      app.innerHTML = CARGA_HTML;
+      iniciarReloj();
+      consultar();
+    });
+    app.querySelector(".card").append(boton);
+  }
 
   function avisar(titulo, texto) {
     app.innerHTML = '<div class="card cargando"><h1></h1><p></p></div>';
@@ -303,18 +353,26 @@
   }
 
   async function consultar() {
-    intentos++;
+    const control = new AbortController();
+    const corte = setTimeout(function() { control.abort(); }, 30000); // si una consulta se cuelga, se corta y se reintenta
     try {
       // credentials "omit": no envía la sesión de Google del celular
-      const r = await fetch(API + "?api=1&id=" + encodeURIComponent(id), { credentials: "omit" });
+      const r = await fetch(API + "?api=1&id=" + encodeURIComponent(id), { credentials: "omit", signal: control.signal });
       const datos = await r.json();
-      if (datos.html) { app.innerHTML = datos.html; mejorar(); return; }
+      if (datos.html) { detenerReloj(); app.innerHTML = datos.html; mejorar(); return; }
       if (datos.error) throw new Error(datos.error);
     } catch (error) {
       console.error(error);
+    } finally {
+      clearTimeout(corte);
     }
-    if (intentos < 10) setTimeout(consultar, 2000);
-    else avisar("No pudimos cargar el comprobante", "Recargá la página en unos minutos o consultá a quienes organizan.");
+    if (intentos < DEMORAS.length) {
+      const pausa = DEMORAS[intentos] * 1000 * (0.75 + Math.random() * 0.5);
+      intentos++;
+      setTimeout(consultar, pausa);
+    } else {
+      fallo();
+    }
   }
 
   document.addEventListener("click", function(ev) {
@@ -330,7 +388,7 @@
     setTimeout(function() { boton.textContent = "Copiar"; }, 2000);
   });
 
-  if (id) consultar();
+  if (id) { iniciarReloj(); consultar(); }
   else avisar("Falta el código de envío", "Volvé a abrir el enlace desde el formulario.");
 </script>
 </body>
