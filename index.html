@@ -78,6 +78,11 @@
     .confirmar p { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
     .descargar { display: block; width: 100%; margin: 0 0 14px; min-height: 52px; font-size: 16px;
       background: #34416a; color: #fff; border-radius: 12px; }
+    .rapido { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 2px solid #dda449; color: #3d1d0e; font-weight: 800; text-align: left; line-height: 1.4; }
+    .rapido svg { flex: none; margin-top: 2px; }
+    .confirmar .rapido { font-size: 15px; }
+    .aviso-corto .rapido { font-size: 13px; }
     a:focus-visible, button:focus-visible { outline: 3px solid #292623; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { .card { animation: none; } .spinner { animation-duration: 3s; } }
     .aviso-corto { margin: 0 0 14px; padding: 10px; border-radius: 10px; text-align: center;
@@ -228,14 +233,31 @@
     const titulo = app.querySelector(".cabecera h1");
     titulo.textContent = "Pedido recibido";
 
+    const ESTRELLA = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="#dda449" stroke="#8f4527" stroke-width="1.500" stroke-linejoin="round"><path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.300 6.100 20.500l1.200-6.500L2.500 9.400l6.600-.9z"/></svg>';
+    const RAPIDO = '<div class="rapido">' + ESTRELLA + '<span>¡O bien más rápido! Tocá &quot;Enviar comprobante al colegio&quot; y tu pedido va escrito solo: ahí adjuntás la foto de la transferencia.</span></div>';
+
     app.querySelector("ul").insertAdjacentHTML("afterend",
       '<div class="confirmar"><strong>⚠️ Tu pedido todavía NO está confirmado</strong>' +
-      '<p>Transferí y mandá el <b>comprobante de la transferencia</b> al WhatsApp del colegio: <b>' + WSP_VISIBLE + '</b>, junto con la imagen de tu pedido (botón &quot;Descargar pedido&quot;).</p>' +
-      '<p>O tocá <b>&quot;Enviar comprobante al colegio&quot;</b> y tu pedido va escrito solo: ahí adjuntás la transferencia.</p></div>');
+      '<p>Transferí y mandá el <b>comprobante de la transferencia</b> al WhatsApp del colegio: <b>' + WSP_VISIBLE + '</b>, junto con el detalle de tu pedido. Podés sacar una captura o tocar el botón &quot;Descargar pedido&quot;.</p>' +
+      RAPIDO + '</div>');
 
     const wsp = app.querySelector(".wsp");
     wsp.innerHTML = '<img src="whatsapp.svg" alt="" width="22" height="22" onerror="this.remove()"><span>Enviar comprobante al colegio</span>';
     wsp.setAttribute("aria-label", "Enviar comprobante al WhatsApp del colegio");
+
+    // Agrega al mensaje de WhatsApp el detalle de lo que se pidió y el total
+    try {
+      const url = new URL(wsp.href);
+      const base = url.searchParams.get("text") || "";
+      const items = Array.from(app.querySelectorAll("li")).map(function(li) { return "• " + li.textContent.trim().replace(/\s+/g, " "); });
+      const total = app.querySelector(".total");
+      if (items.length && base.indexOf(items[0]) === -1) {
+        let extra = "\n\nMi pedido:\n" + items.join("\n");
+        if (total) extra += "\n\nTotal: " + total.textContent.trim();
+        url.searchParams.set("text", base + extra);
+        wsp.href = url.toString();
+      }
+    } catch (e) { console.error(e); }
 
     const boton = document.createElement("button");
     boton.type = "button";
@@ -253,8 +275,9 @@
     app.querySelector(".numero").after(app.querySelector(".pago"));
 
     app.querySelector(".cuerpo").insertAdjacentHTML("afterbegin",
-      '<div class="aviso-corto"><strong>⚠️ Todavía NO está confirmado</strong>' +
-      '<span>Mandá el comprobante de la transferencia al WhatsApp <b>' + WSP_VISIBLE + '</b> con la imagen de tu pedido, o tocá <b>Enviar comprobante al colegio</b> y el pedido va escrito solo.</span></div>');
+      '<div class="aviso-corto"><strong>⚠️ Tu pedido todavía NO está confirmado</strong>' +
+      '<span>Transferí y mandá el comprobante de la transferencia al WhatsApp del colegio: <b>' + WSP_VISIBLE + '</b>, junto con el detalle de tu pedido. Podés sacar una captura o tocar el botón &quot;Descargar pedido&quot;.</span>' +
+      RAPIDO + '</div>');
 
     // Dos columnas: en la compu se ven lado a lado, en el celular una debajo de la otra
     const cuerpo = app.querySelector(".cuerpo");
