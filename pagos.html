@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Control de Pagos - Misa Criolla</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; min-height: 100vh;
+    font-family: 'Inter', Arial, sans-serif; color: #292623; background: #f4ead2;
+  }
+  .contenedor { max-width: 860px; margin: 0 auto; }
+  .cabecera {
+    background: linear-gradient(135deg, #34416a, #56699a); color: #fff;
+    padding: 18px 20px; border-radius: 16px; border-bottom: 4px solid #b5603c;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .cabecera h1 { margin: 0; font-size: 20px; }
+  .cabecera small { opacity: .85; font-size: 12px; }
+  .cab-botones { display: flex; gap: 8px; }
+  .btn-cab {
+    background: #dda449; color: #33240a; border: 0; border-radius: 8px;
+    padding: 10px 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn-cab.sec { background: rgba(255,255,255,.18); color: #fff; }
+
+  .login {
+    max-width: 380px; margin: 40px auto; background: #fff; padding: 24px;
+    border-radius: 16px; box-shadow: 0 8px 24px rgba(90,65,30,.12);
+  }
+  .login h2 { margin: 0 0 14px; color: #34416a; }
+  .login input, .login select {
+    width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #d9cbb0;
+    border-radius: 10px; font-size: 15px; font-family: inherit; background: #fff;
+  }
+  .login button {
+    width: 100%; padding: 12px; border: 0; border-radius: 10px;
+    background: #34416a; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
+  }
+  .error { color: #b42318; font-size: 13px; margin-top: 8px; font-weight: 600; }
+
+  .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+  .stat { background: #fff; padding: 12px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .stat strong { display: block; font-size: 21px; color: #34416a; }
+  .stat span { font-size: 11px; color: #666; text-transform: uppercase; }
+
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtros input {
+    flex: 1; min-width: 200px; padding: 10px 12px; border: 1px solid #d9cbb0;
+    border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .filtros select {
+    padding: 10px 12px; border: 1px solid #d9cbb0; border-radius: 10px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+
+  .pedido {
+    background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(90,65,30,.08); border-left: 6px solid #d9b56c;
+  }
+  .pedido.Pagado { border-left-color: #0f7536; }
+  .pedido.ConProblema { border-left-color: #b42318; }
+  .pedido.Anulado { border-left-color: #888; opacity: .75; }
+
+  .pedido-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .codigo { font-weight: 800; font-size: 18px; color: #34416a; }
+  .monto { font-weight: 800; font-size: 20px; }
+  .meta { font-size: 13px; color: #555; margin: 4px 0 8px; }
+  .detalle { font-size: 13px; background: #fbf8ef; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+  .badge.Pendiente { background: #fff1b8; color: #6e4a00; }
+  .badge.Pagado { background: #d1fadf; color: #065f46; }
+  .badge.ConProblema { background: #fee4e2; color: #912018; }
+  .badge.Anulado { background: #e5e7eb; color: #374151; }
+
+  .obs-box { display: flex; gap: 8px; margin: 10px 0; }
+  .obs-box input {
+    flex: 1; padding: 8px 10px; border: 1px solid #d9cbb0; border-radius: 8px;
+    font-size: 13px; font-family: inherit; min-width: 0;
+  }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .acciones button, .obs-box button, .acciones a {
+    flex: 1; min-width: 100px; padding: 10px; border: 0; border-radius: 8px;
+    font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit;
+    text-align: center; text-decoration: none;
+  }
+  .btn-ok { background: #0f7536; color: #fff; }
+  .btn-prob { background: #b42318; color: #fff; }
+  .btn-pend { background: #e5e7eb; color: #292623; }
+  .btn-anular { background: #fff; color: #555; border: 1px solid #bbb !important; }
+  .btn-wsp { background: #1faf54; color: #fff; }
+  .btn-guardar { background: #34416a; color: #fff; flex: 0 0 auto !important; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .oculto { display: none; }
+  .vacio { text-align: center; color: #666; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <div id="pantallaLogin" class="login">
+    <h2>Control de Pagos</h2>
+    <select id="selNombre">
+      <option value="">¿Quién verifica?</option>
+      <option>Maestra 1</option>
+      <option>Maestra 2</option>
+      <option>Maestra 3</option>
+    </select>
+    <input id="inputClave" type="password" placeholder="Clave de acceso" autocomplete="current-password">
+    <button id="btnEntrar">Ingresar</button>
+    <div id="errorLogin" class="error"></div>
+  </div>
+
+  <div id="pantallaPanel" class="oculto">
+    <div class="cabecera">
+      <div>
+        <h1>Control de Pagos — Misa Criolla</h1>
+        <small id="infoUsuario"></small>
+      </div>
+      <div class="cab-botones">
+        <button class="btn-cab" id="btnRecargar">↻ Actualizar</button>
+        <button class="btn-cab sec" id="btnSalir">Salir</button>
+      </div>
+    </div>
+
+    <div class="resumen">
+      <div class="stat"><strong id="statTotal">0</strong><span>Pedidos</span></div>
+      <div class="stat"><strong id="statPagados">0</strong><span>Pagados</span></div>
+      <div class="stat"><strong id="statPendientes">0</strong><span>Pendientes</span></div>
+      <div class="stat"><strong id="statProblema">0</strong><span>Con problema</span></div>
+      <div class="stat"><strong id="statMonto">$0</strong><span>Confirmado</span></div>
+    </div>
+
+    <div class="filtros">
+      <input id="buscador" type="search" placeholder="Buscar por apellido o código (ej: MC-012)...">
+      <select id="filtroEstado">
+        <option value="TODOS">Todos los estados</option>
+        <option value="Pendiente">Pendientes</option>
+        <option value="Pagado">Pagados</option>
+        <option value="Con problema">Con problema</option>
+        <option value="Anulado">Anulados</option>
+      </select>
+    </div>
+
+    <div id="listaPedidos">Cargando pedidos...</div>
+  </div>
+</div>
+
+<script>
+  const API = "https://script.google.com/macros/s/AKfycby7oMWUogskWEyeJjRSJGd4PAh0J_j8IJ2wQuKknfYt9J4omnWCpRyujiHLIS20ruzo3g/exec";
+  const ESTADOS = ["Pendiente", "Pagado", "Con problema", "Anulado"];
+
+  const $ = id => document.getElementById(id);
+  const guardado = {
+    leer(store, k) { try { return window[store].getItem(k) || ""; } catch (e) { return ""; } },
+    poner(store, k, v) { try { window[store].setItem(k, v); } catch (e) {} },
+    borrar(store, k) { try { window[store].removeItem(k); } catch (e) {} }
+  };
+
+  let clave = guardado.leer("sessionStorage", "mc_clave");   // la clave dura solo mientras la pestaña está abierta
+  let nombre = guardado.leer("localStorage", "mc_nombre");
+  let pedidos = [];
+  const borradores = {}; // observaciones escritas pero todavía sin guardar, por código
+
+  // Escapa todo lo que viene de la planilla (el apellido lo escribe cualquiera en el formulario)
+  function esc(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // Celular argentino -> formato de wa.me (549 + área + número), o "" si no se puede
+  function normalizarCelular(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.startsWith("549")) return d.length === 13 ? d : "";
+    if (d.startsWith("54")) d = d.slice(2);
+    d = d.replace(/^0+/, "");
+    if (d.length === 12) {                         // área + 15 + número
+      for (const area of [2, 3, 4]) {
+        if (d.slice(area, area + 2) === "15") d = d.slice(0, area) + d.slice(area + 2);
+      }
+    }
+    return d.length === 10 ? "549" + d : "";
+  }
+
+  function claseEstado(est) {
+    if (est === "Pagado") return "Pagado";
+    if (est === "Con problema") return "ConProblema";
+    if (est === "Anulado") return "Anulado";
+    return "Pendiente";
+  }
+
+  const pesos = n => "$" + Number(n || 0).toLocaleString("es-AR");
+
+  async function llamar(cuerpo) {
+    const r = await fetch(API, {
+      method: "POST",
+      credentials: "omit",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // evita el preflight de CORS
+      body: JSON.stringify(Object.assign({ clave }, cuerpo))
+    });
+    return r.json();
+  }
+
+  function mostrarLogin(msg) {
+    $("pantallaPanel").classList.add("oculto");
+    $("pantallaLogin").classList.remove("oculto");
+    $("errorLogin").textContent = msg || "";
+  }
+
+  async function cargarPedidos(silencioso) {
+    if (!silencioso) $("listaPedidos").textContent = "Actualizando...";
+    try {
+      const data = await llamar({ accion: "listar" });
+      if (data.error) {
+        guardado.borrar("sessionStorage", "mc_clave");
+        clave = "";
+        mostrarLogin(data.error);
+        return;
+      }
+      pedidos = data.pedidos || [];
+      $("pantallaLogin").classList.add("oculto");
+      $("pantallaPanel").classList.remove("oculto");
+      $("infoUsuario").textContent = "Verificando como: " + (nombre || "Organización");
+      renderizar();
+    } catch (err) {
+      if (!silencioso) $("listaPedidos").textContent = "Error al conectar con la planilla. Intentá de nuevo.";
+    }
+  }
+
+  function renderizar() {
+    const q = $("buscador").value.trim().toLowerCase();
+    const estFiltro = $("filtroEstado").value;
+
+    const cuenta = est => pedidos.filter(p => p.estadoPago === est).length;
+    $("statTotal").textContent = pedidos.length;
+    $("statPagados").textContent = cuenta("Pagado");
+    $("statPendientes").textContent = cuenta("Pendiente");
+    $("statProblema").textContent = cuenta("Con problema");
+    $("statMonto").textContent = pesos(pedidos.filter(p => p.estadoPago === "Pagado").reduce((a, p) => a + Number(p.total || 0), 0));
+
+    const filtrados = pedidos.filter(p => {
+      const okTexto = !q || p.familia.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q);
+      const okEstado = estFiltro === "TODOS" || p.estadoPago === estFiltro;
+      return okTexto && okEstado;
+    });
+
+    if (!filtrados.length) {
+      $("listaPedidos").innerHTML = "<p class='vacio'>No hay pedidos con ese filtro.</p>";
+      return;
+    }
+
+    $("listaPedidos").innerHTML = filtrados.map(p => {
+      const cls = claseEstado(p.estadoPago);
+      const obs = Object.prototype.hasOwnProperty.call(borradores, p.codigo) ? borradores[p.codigo] : p.observaciones;
+      const cel = normalizarCelular(p.celular);
+      const msg = encodeURIComponent("Hola familia " + p.familia + "! Te escribimos por tu pedido " + p.codigo + " de la Misa Criolla. ");
+      const btnWsp = cel
+        ? `<a class="btn-wsp" href="https://wa.me/${cel}?text=${msg}" target="_blank" rel="noopener">💬 Escribirle</a>`
+        : "";
+      return `
+        <div class="pedido ${cls}" data-codigo="${esc(p.codigo)}">
+          <div class="pedido-top">
+            <div>
+              <span class="codigo">${esc(p.codigo)}</span> — <strong>${esc(p.familia)}</strong>
+              <span class="badge ${cls}">${esc(p.estadoPago)}</span>
+            </div>
+            <div class="monto">${pesos(p.total)}</div>
+          </div>
+          <div class="meta">${esc(p.fecha)} · Alias: <strong>${esc(p.alias)}</strong> (${esc(p.titular)})${p.celular ? " · Cel: " + esc(p.celular) : ""}</div>
+          <div class="detalle">${esc(p.detalle || "Sin detalle").split(" | ").join("<br>")}</div>
+          <div class="obs-box">
+            <input type="text" class="input-obs" maxlength="300" value="${esc(obs)}" placeholder="Observaciones (ej: llegó captura por WhatsApp, pagó desde cuenta de otra persona...)">
+            <button class="btn-guardar" data-accion="obs">Guardar obs.</button>
+          </div>
+          <div class="acciones">
+            <button class="btn-ok" data-accion="estado" data-estado="Pagado">✓ Confirmar pago</button>
+            <button class="btn-prob" data-accion="estado" data-estado="Con problema">⚠ Con problema</button>
+            <button class="btn-pend" data-accion="estado" data-estado="Pendiente">↺ Pendiente</button>
+            <button class="btn-anular" data-accion="estado" data-estado="Anulado">Anular</button>
+            ${btnWsp}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  async function guardar(codigo, nuevoEstado, btn) {
+    const card = btn.closest(".pedido");
+    const obs = card.querySelector(".input-obs").value.trim();
+    if (nuevoEstado === "Anulado" && !confirm("¿Anular el pedido " + codigo + "? Libera el cupo de la cuenta y deja de contar en los totales.")) return;
+
+    const textoOrig = btn.textContent;
+    const botones = card.querySelectorAll("button");
+    botones.forEach(b => b.disabled = true);
+    btn.textContent = "Guardando...";
+
+    try {
+      const data = await llamar({
+        accion: "actualizar", codigo, estadoPago: nuevoEstado,
+        observaciones: obs, verificadoPor: nombre
+      });
+      if (data.error) throw new Error(data.error);
+      const item = pedidos.find(p => p.codigo === codigo);
+      if (item) { item.estadoPago = nuevoEstado; item.observaciones = obs; }
+      delete borradores[codigo];
+      renderizar();
+    } catch (err) {
+      alert("No se pudo guardar: " + err.message);
+      botones.forEach(b => b.disabled = false);
+      btn.textContent = textoOrig;
+    }
+  }
+
+  // Un solo listener para todas las tarjetas
+  $("listaPedidos").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-accion]");
+    if (!btn) return;
+    const codigo = btn.closest(".pedido").dataset.codigo;
+    const item = pedidos.find(p => p.codigo === codigo);
+    if (!item) return;
+    if (btn.dataset.accion === "obs") guardar(codigo, item.estadoPago, btn);
+    else if (ESTADOS.includes(btn.dataset.estado)) guardar(codigo, btn.dataset.estado, btn);
+  });
+  $("listaPedidos").addEventListener("input", e => {
+    if (e.target.classList.contains("input-obs")) {
+      borradores[e.target.closest(".pedido").dataset.codigo] = e.target.value;
+    }
+  });
+
+  $("btnEntrar").addEventListener("click", () => {
+    nombre = $("selNombre").value || "Organización";
+    clave = $("inputClave").value.trim();
+    guardado.poner("localStorage", "mc_nombre", nombre);
+    guardado.poner("sessionStorage", "mc_clave", clave);
+    cargarPedidos();
+  });
+  $("inputClave").addEventListener("keydown", e => { if (e.key === "Enter") $("btnEntrar").click(); });
+  $("btnRecargar").addEventListener("click", () => cargarPedidos());
+  $("btnSalir").addEventListener("click", () => {
+    guardado.borrar("sessionStorage", "mc_clave");
+    clave = "";
+    mostrarLogin("");
+  });
+  $("buscador").addEventListener("input", renderizar);
+  $("filtroEstado").addEventListener("change", renderizar);
+
+  // Refresco automático cada minuto (si nadie está escribiendo) para ver lo que cargan las otras maestras
+  setInterval(() => {
+    const activo = document.activeElement;
+    const escribiendo = activo && activo.classList && activo.classList.contains("input-obs");
+    if (clave && !escribiendo && !document.hidden) cargarPedidos(true);
+  }, 60000);
+
+  if (nombre) $("selNombre").value = nombre;
+  if (clave) cargarPedidos();
+</script>
+</body>
+</html>
