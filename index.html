@@ -153,6 +153,7 @@
 </main>
 <script>
   const API = "https://script.google.com/macros/s/AKfycby7oMWUogskWEyeJjRSJGd4PAh0J_j8IJ2wQuKknfYt9J4omnWCpRyujiHLIS20ruzo3g/exec";
+  const WSP_VISIBLE = "3476 69-9619"; // WhatsApp del colegio (el botón usa el mismo número, definido en codigo.gs)
   const id = new URLSearchParams(location.search).get("id");
   const app = document.getElementById("app");
   let intentos = 0;
@@ -179,11 +180,12 @@
 
     app.querySelector("ul").insertAdjacentHTML("afterend",
       '<div class="confirmar"><strong>⚠️ Tu pedido todavía NO está confirmado</strong>' +
-      '<p>Se confirma recién cuando <b>enviás el comprobante de la transferencia</b>. ¡No te olvides!</p></div>');
+      '<p>Transferí y mandá el <b>comprobante de la transferencia</b> al WhatsApp del colegio: <b>' + WSP_VISIBLE + '</b>, junto con la imagen de tu pedido (botón &quot;Descargar pedido&quot;).</p>' +
+      '<p>O tocá <b>&quot;Enviar comprobante al colegio&quot;</b> y tu pedido va escrito solo: ahí adjuntás la transferencia.</p></div>');
 
     const wsp = app.querySelector(".wsp");
-    wsp.innerHTML = '<img src="whatsapp.svg" alt="" width="22" height="22" onerror="this.remove()"><span>Compartir</span>';
-    wsp.setAttribute("aria-label", "Compartir en WhatsApp");
+    wsp.innerHTML = '<img src="whatsapp.svg" alt="" width="22" height="22" onerror="this.remove()"><span>Enviar comprobante al colegio</span>';
+    wsp.setAttribute("aria-label", "Enviar comprobante al WhatsApp del colegio");
 
     const boton = document.createElement("button");
     boton.type = "button";
@@ -202,7 +204,7 @@
 
     app.querySelector(".cuerpo").insertAdjacentHTML("afterbegin",
       '<div class="aviso-corto"><strong>⚠️ Todavía NO está confirmado</strong>' +
-      '<span>Enviá el comprobante de la transferencia para confirmar tu pedido.</span></div>');
+      '<span>Mandá el comprobante de la transferencia al WhatsApp <b>' + WSP_VISIBLE + '</b> con la imagen de tu pedido, o tocá <b>Enviar comprobante al colegio</b> y el pedido va escrito solo.</span></div>');
 
     // Dos columnas: en la compu se ven lado a lado, en el celular una debajo de la otra
     const cuerpo = app.querySelector(".cuerpo");
@@ -231,7 +233,8 @@
     agregar("Alias: " + texto(".alias strong"), 19, 600, "#292623");
     agregar(texto(".pago > div:last-child"), 19, 600, "#292623");
     agregar("TODAVÍA NO ESTÁ CONFIRMADO", 22, 800, "#8f2b12", 30);
-    agregar("Se confirma recién cuando enviás el comprobante de la transferencia.", 18, 600, "#3d1d0e");
+    agregar("Mandá esta imagen y el comprobante de tu transferencia al WhatsApp del colegio:", 18, 600, "#3d1d0e");
+    agregar(WSP_VISIBLE, 30, 800, "#8f2b12", 12);
 
     const ancho = 540, margen = 32;
     const lienzo = document.createElement("canvas");
